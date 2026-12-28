@@ -6,6 +6,9 @@ WORKDIR /app/code
 
 RUN apt-key del 656408E390CFB1F5
 RUN apt-key adv --keyserver hkp://keyserver.ubuntu.com:80 --recv 656408E390CFB1F5
+# PostgreSQL dropped focal from its main apt repository, packages now live in the archive.
+RUN grep -rl 'apt.postgresql.org' /etc/apt/sources.list /etc/apt/sources.list.d | \
+    xargs sed -i -E 's#https?://apt.postgresql.org#https://apt-archive.postgresql.org#'
 RUN apt-get update && \
     apt-get install -y \
     python3-dev libxml2-dev libxslt1-dev libldap2-dev libsasl2-dev \
@@ -34,10 +37,10 @@ RUN chmod -R a+rx /usr/local/bin \
 
 ENV ODOO_VERSION=14.0
 ENV ODOO_SOURCE=OCA/OCB
+ENV ODOO_COMMIT=43f6e798a4c4a1743ca1244c4e95c82f0935438e
 ENV DEPTH_DEFAULT=100
 ENV DEPTH_MERGE=500
 RUN git config --global user.email "$CLOUDRON_MAIL_SMTP_USERNAME"
-ENV ODOO_COMMIT=43f6e798a4c4a1743ca1244c4e95c82f0935438e
 RUN git config --global user.name "Cloudron service"
 
 # RUN curl -L https://github.com/odoo/odoo/archive/${ODOO_COMMIT_HASH}.tar.gz | tar zx --strip-components 1 -C /app/code && \
@@ -68,9 +71,11 @@ ADD start.sh odoo.conf.sample nginx.conf /app/pkg/
 
 
 WORKDIR /app/code/custom/src
-RUN gitaggregate -c /app/code/custom/src/repos.yaml --expand-env
+RUN gitaggregate -c /app/code/custom/src/repos.yaml --expand-env -j 8
 RUN /app/code/custom/build.d/110-addons-link
-RUN /app/code/custom/build.d/200-dependencies
+# pip 20.0 from focal cannot install manylinux_2_x wheels. The legacy resolver is needed because
+# the pinned Odoo requirements conflict with some of the extra dependencies.
+RUN pip3 install pip==20.3.4 && PIP_USE_DEPRECATED=legacy-resolver /app/code/custom/build.d/200-dependencies
 RUN /app/code/custom/build.d/400-clean
 RUN /app/code/custom/build.d/900-dependencies-cleanup
 

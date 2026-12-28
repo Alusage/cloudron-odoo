@@ -44,8 +44,6 @@ odoo-theme:
   - "*"
 report-engine:
   - "*"
-formio:
-  - "*"
 # learning_addons:
 #   - "*"
 muk-web:
