@@ -58,7 +58,8 @@ jsondiff
 extendable-pydantic
 pdfplumber
 pycrypto
-roulier==1.1.1
+zplgrf
+pycountry
 phonenumbers
 email_validator
 stripe

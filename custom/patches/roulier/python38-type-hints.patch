@@ -1,0 +1,430 @@
+diff --git a/roulier/carriers/dpd_fr/schema.py b/roulier/carriers/dpd_fr/schema.py
+index 0573f33..2c698c1 100644
+--- a/roulier/carriers/dpd_fr/schema.py
++++ b/roulier/carriers/dpd_fr/schema.py
+@@ -1,6 +1,7 @@
+ # Copyright 2024 Akretion (http://www.akretion.com).
+ # @author Florian Mounier <florian.mounier@akretion.com>
+ # License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl).
++from typing import List, Optional
+ from base64 import b64encode
+ from datetime import date
+ from enum import Enum
+@@ -89,10 +90,10 @@ class DpdFrService(Service):
+     agencyId: str
+     customerCountry: str
+     customerId: str
+-    shippingDate: date | None = None
++    shippingDate: Optional[date] = None
+     notifications: Notifications = Notifications.No
+     product: Product = Product.DPD_Classic
+-    pickupLocationId: str | None = None
++    pickupLocationId: Optional[str] = None
+ 
+     def soap(self, client, phone, email, ref):
+         service = client.get_type("ns0:StdServices")
+@@ -152,12 +153,12 @@ class DpdFrAddress(Address):
+     zip: str
+     city: str
+     street1: str
+-    name2: str | None = None
+-    name3: str | None = None
+-    name4: str | None = None
+-    door1: str | None = None
+-    door2: str | None = None
+-    intercom: str | None = None
++    name2: Optional[str] = None
++    name3: Optional[str] = None
++    name4: Optional[str] = None
++    door1: Optional[str] = None
++    door2: Optional[str] = None
++    intercom: Optional[str] = None
+ 
+     def soap(self, client):
+         address = client.get_type("ns0:Address")
+@@ -221,7 +222,7 @@ class DpdFrToAddress(DpdFrAddress):
+ class DpdFrLabelInput(LabelInput):
+     auth: DpdFrAuth
+     service: Annotated[DpdFrService, AfterValidator(dpd_service_validator)]
+-    parcels: list[DpdFrParcel]
++    parcels: List[DpdFrParcel]
+     from_address: DpdFrFromAddress
+     to_address: DpdFrToAddress
+ 
+@@ -264,7 +265,7 @@ class DpdFrTracking(Tracking):
+ 
+ 
+ class DpdFrParcelLabel(ParcelLabel):
+-    label: DpdFrLabel | None = None
++    label: Optional[DpdFrLabel] = None
+ 
+     @classmethod
+     def from_soap(cls, id, shipment, label, format):
+@@ -277,7 +278,7 @@ class DpdFrParcelLabel(ParcelLabel):
+ 
+ 
+ class DpdFrLabelOutput(LabelOutput):
+-    parcels: list[DpdFrParcelLabel]
++    parcels: List[DpdFrParcelLabel]
+ 
+     @classmethod
+     def from_soap(cls, result, format):
+diff --git a/roulier/carriers/mondialrelay_fr/schema.py b/roulier/carriers/mondialrelay_fr/schema.py
+index 1b2d1cc..17daeb5 100644
+--- a/roulier/carriers/mondialrelay_fr/schema.py
++++ b/roulier/carriers/mondialrelay_fr/schema.py
+@@ -1,6 +1,7 @@
+ # Copyright 2024 Akretion (http://www.akretion.com).
+ # @author Florian Mounier <florian.mounier@akretion.com>
+ # License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl).
++from typing import List, Optional
+ from ...helpers import prefix, filter_empty, unaccent, REMOVED
+ from ...schema import (
+     Address,
+@@ -64,17 +65,17 @@ class MondialRelayService(Service):
+     pickupMode: str
+     cashOnDelivery: int = 0
+     cashOnDeliveryCurrency: str = "EUR"
+-    price: int | None = None
++    price: Optional[int] = None
+     currency: str = "EUR"
+-    pickupCountry: str | None = None
+-    pickupSite: str | None = None
+-    shippingCountry: str | None = None
+-    shippingSite: str | None = None
+-    notice: bool | None = None
+-    takeBack: bool | None = None
+-    assemblyTime: int | None = None
+-    insurance: int | None = None
+-    text: str | None = None
++    pickupCountry: Optional[str] = None
++    pickupSite: Optional[str] = None
++    shippingCountry: Optional[str] = None
++    shippingSite: Optional[str] = None
++    notice: Optional[bool] = None
++    takeBack: Optional[bool] = None
++    assemblyTime: Optional[int] = None
++    insurance: Optional[int] = None
++    text: Optional[str] = None
+ 
+     shippingDate: REMOVED
+ 
+@@ -108,8 +109,8 @@ class MondialRelayService(Service):
+ 
+ 
+ class MondialRelayParcel(Parcel):
+-    length: int | None = None
+-    height: str | None = None
++    length: Optional[int] = None
++    height: Optional[str] = None
+     count: int = 1
+ 
+     def soap(self):
+@@ -127,7 +128,7 @@ class MondialRelayAddress(Address):
+     zip: str
+     city: str
+     street1: str
+-    phone2: str | None = None
++    phone2: Optional[str] = None
+ 
+     def soap(self):
+         return {
+@@ -152,7 +153,7 @@ class MondialRelayFromAddress(MondialRelayAddress):
+ class MondialRelayLabelInput(LabelInput):
+     auth: MondialRelayAuth
+     service: MondialRelayService
+-    parcels: list[MondialRelayParcel]
++    parcels: List[MondialRelayParcel]
+     from_address: MondialRelayFromAddress
+     to_address: MondialRelayAddress
+ 
+@@ -169,12 +170,12 @@ class MondialRelayLabelInput(LabelInput):
+ 
+ 
+ class MondialRelayPickupSiteSearch(PickupSiteSearch):
+-    lat: float | None = None
+-    lng: float | None = None
+-    action: str | None = None
+-    searchRadius: int | None = None
+-    actionType: str | None = None
+-    resultsCount: int | None = None
++    lat: Optional[float] = None
++    lng: Optional[float] = None
++    action: Optional[str] = None
++    searchRadius: Optional[int] = None
++    actionType: Optional[str] = None
++    resultsCount: Optional[int] = None
+ 
+     def soap(self):
+         return {
+@@ -202,7 +203,7 @@ class MondialRelayPickupSiteService(Service):
+ 
+ class MondialRelayPickupSiteSearchInput(PickupSiteSearchInput):
+     auth: MondialRelayAuth
+-    service: MondialRelayPickupSiteService | None = None
++    service: Optional[MondialRelayPickupSiteService] = None
+     search: MondialRelayPickupSiteSearch
+ 
+     def soap(self):
+@@ -225,7 +226,7 @@ class MondialRelayPickupSiteGet(PickupSiteGet):
+ 
+ class MondialRelayPickupSiteGetInput(PickupSiteGetInput):
+     auth: MondialRelayAuth
+-    service: MondialRelayPickupSiteService | None = None
++    service: Optional[MondialRelayPickupSiteService] = None
+     get: MondialRelayPickupSiteGet
+ 
+     def soap(self):
+@@ -249,7 +250,7 @@ class MondialRelayLabel(Label):
+ 
+ 
+ class MondialRelayParcelLabel(ParcelLabel):
+-    label: MondialRelayLabel | None = None
++    label: Optional[MondialRelayLabel] = None
+ 
+     @classmethod
+     def from_soap(cls, result):
+@@ -260,7 +261,7 @@ class MondialRelayParcelLabel(ParcelLabel):
+ 
+ 
+ class MondialRelayLabelOutput(LabelOutput):
+-    parcels: list[MondialRelayParcelLabel]
++    parcels: List[MondialRelayParcelLabel]
+ 
+     @classmethod
+     def from_soap(cls, result):
+@@ -330,7 +331,7 @@ class MondialRelayPickupSite(PickupSite):
+ 
+ 
+ class MondialRelayPickupSiteSearchOutput(PickupSiteSearchOutput):
+-    sites: list[MondialRelayPickupSite]
++    sites: List[MondialRelayPickupSite]
+ 
+     @classmethod
+     def from_soap(cls, result):
+diff --git a/roulier/helpers.py b/roulier/helpers.py
+index 66aa7c3..9529b7a 100644
+--- a/roulier/helpers.py
++++ b/roulier/helpers.py
+@@ -1,6 +1,7 @@
+ # Copyright 2024 Akretion (http://www.akretion.com).
+ # @author Florian Mounier <florian.mounier@akretion.com>
+ # License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl).
++from typing import List
+ from typing import ClassVar
+ import unicodedata
+ from .schema import LabelInput, LabelOutput
+@@ -60,7 +61,7 @@ def merge(*dicts):
+     return result
+ 
+ 
+-def expand_multi_parcels(request: LabelInput) -> list[LabelInput]:
++def expand_multi_parcels(request: LabelInput) -> List[LabelInput]:
+     """
+     Expand multi-parcel requests into individual parcel requests.
+     """
+@@ -73,7 +74,7 @@ def expand_multi_parcels(request: LabelInput) -> list[LabelInput]:
+     return requests
+ 
+ 
+-def factorize_multi_parcels(responses: list[LabelOutput]) -> LabelOutput:
++def factorize_multi_parcels(responses: List[LabelOutput]) -> LabelOutput:
+     """
+     Factorize multi-parcel responses into individual parcel responses.
+     """
+diff --git a/roulier/schema.py b/roulier/schema.py
+index f45b3e2..abbfc85 100644
+--- a/roulier/schema.py
++++ b/roulier/schema.py
+@@ -1,44 +1,45 @@
+ # Copyright 2024 Akretion (http://www.akretion.com).
+ # @author Florian Mounier <florian.mounier@akretion.com>
+ # License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl).
++from typing import List, Optional
+ from datetime import date, time
+ from pydantic import BaseModel
+ 
+ 
+ class Auth(BaseModel):
+-    login: str | None = None
+-    password: str | None = None
++    login: Optional[str] = None
++    password: Optional[str] = None
+     isTest: bool = False
+ 
+ 
+ class Service(BaseModel):
+-    product: str | None = None
+-    agencyId: str | None = None
+-    customerId: str | None = None
+-    shippingId: str | None = None
++    product: Optional[str] = None
++    agencyId: Optional[str] = None
++    customerId: Optional[str] = None
++    shippingId: Optional[str] = None
+     shippingDate: date
+-    reference1: str | None = None
+-    reference2: str | None = None
+-    reference3: str | None = None
+-    labelFormat: str | None = None
+-    instructions: str | None = None
++    reference1: Optional[str] = None
++    reference2: Optional[str] = None
++    reference3: Optional[str] = None
++    labelFormat: Optional[str] = None
++    instructions: Optional[str] = None
+ 
+ 
+ class Parcel(BaseModel):
+     weight: float
+-    reference: str | None = None
++    reference: Optional[str] = None
+ 
+ 
+ class Address(BaseModel):
+-    company: str | None = None
++    company: Optional[str] = None
+     name: str
+-    street1: str | None = None
+-    street2: str | None = None
+-    city: str | None = None
+-    country: str | None = None
+-    zip: str | None = None
+-    phone: str | None = None
+-    email: str | None = None
++    street1: Optional[str] = None
++    street2: Optional[str] = None
++    city: Optional[str] = None
++    country: Optional[str] = None
++    zip: Optional[str] = None
++    phone: Optional[str] = None
++    email: Optional[str] = None
+ 
+ 
+ class ToAddress(Address):
+@@ -46,24 +47,24 @@ class ToAddress(Address):
+     country: str
+     city: str
+     zip: str
+-    delivery_instructions: str | None = None
++    delivery_instructions: Optional[str] = None
+ 
+ 
+ class LabelInput(BaseModel):
+     auth: Auth
+     service: Service
+-    parcels: list[Parcel]
++    parcels: List[Parcel]
+     from_address: Address
+     to_address: ToAddress
+ 
+ 
+ class PickupSiteSearch(BaseModel):
+-    street: str | None = None
++    street: Optional[str] = None
+     country: str
+-    city: str | None = None
++    city: Optional[str] = None
+     zip: str
+-    weight: float | None = None
+-    shippingDate: date | None = None
++    weight: Optional[float] = None
++    shippingDate: Optional[date] = None
+ 
+ 
+ class PickupSiteSearchInput(BaseModel):
+@@ -73,7 +74,7 @@ class PickupSiteSearchInput(BaseModel):
+ 
+ class PickupSiteGet(BaseModel):
+     id: str
+-    zone: str | None = None
++    zone: Optional[str] = None
+ 
+ 
+ class PickupSiteGetInput(BaseModel):
+@@ -83,8 +84,8 @@ class PickupSiteGetInput(BaseModel):
+ 
+ class Tracking(BaseModel):
+     number: str
+-    url: str | None = None
+-    partner: str | None = None
++    url: Optional[str] = None
++    partner: Optional[str] = None
+ 
+ 
+ class Label(BaseModel):
+@@ -95,14 +96,14 @@ class Label(BaseModel):
+ 
+ class ParcelLabel(BaseModel):
+     id: int
+-    reference: str | None = None
+-    tracking: Tracking | None = None
+-    label: Label | None = None
++    reference: Optional[str] = None
++    tracking: Optional[Tracking] = None
++    label: Optional[Label] = None
+ 
+ 
+ class LabelOutput(BaseModel):
+-    parcels: list[ParcelLabel]
+-    annexes: list[Label] = []
++    parcels: List[ParcelLabel]
++    annexes: List[Label] = []
+ 
+ 
+ class PickupSiteOpeningSlot(BaseModel):
+@@ -111,13 +112,13 @@ class PickupSiteOpeningSlot(BaseModel):
+ 
+ 
+ class PickupSiteOpeningHours(BaseModel):
+-    monday: list[PickupSiteOpeningSlot] = []
+-    tuesday: list[PickupSiteOpeningSlot] = []
+-    wednesday: list[PickupSiteOpeningSlot] = []
+-    thursday: list[PickupSiteOpeningSlot] = []
+-    friday: list[PickupSiteOpeningSlot] = []
+-    saturday: list[PickupSiteOpeningSlot] = []
+-    sunday: list[PickupSiteOpeningSlot] = []
++    monday: List[PickupSiteOpeningSlot] = []
++    tuesday: List[PickupSiteOpeningSlot] = []
++    wednesday: List[PickupSiteOpeningSlot] = []
++    thursday: List[PickupSiteOpeningSlot] = []
++    friday: List[PickupSiteOpeningSlot] = []
++    saturday: List[PickupSiteOpeningSlot] = []
++    sunday: List[PickupSiteOpeningSlot] = []
+ 
+ 
+ class PickupSite(BaseModel):
+@@ -133,8 +134,8 @@ class PickupSite(BaseModel):
+ 
+ 
+ class PickupSiteSearchOutput(BaseModel):
+-    sites: list[PickupSite]
++    sites: List[PickupSite]
+ 
+ 
+ class PickupSiteGetOutput(BaseModel):
+-    site: PickupSite | None = None
++    site: Optional[PickupSite] = None
+diff --git a/roulier/tests/test_api.py b/roulier/tests/test_api.py
+index 56b19c0..672bcc9 100644
+--- a/roulier/tests/test_api.py
++++ b/roulier/tests/test_api.py
+@@ -1,6 +1,7 @@
+ # Copyright 2024 Akretion (http://www.akretion.com).
+ # @author Florian Mounier <florian.mounier@akretion.com>
+ # License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl).
++from typing import List, Optional
+ from roulier import roulier
+ from roulier.carrier import Carrier, action
+ from roulier.exception import CarrierError, InvalidApiInput
+@@ -50,8 +51,8 @@ def test_carrier_api_unexposed():
+         key: str
+ 
+     class DummyIn(BaseModel):
+-        name: str | None = None
+-        subs: list[DummySubIn]
++        name: Optional[str] = None
++        subs: List[DummySubIn]
+ 
+     class DummyOut(BaseModel):
+         len: int

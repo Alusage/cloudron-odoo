@@ -76,6 +76,16 @@ RUN /app/code/custom/build.d/110-addons-link
 # pip 20.0 from focal cannot install manylinux_2_x wheels. The legacy resolver is needed because
 # the pinned Odoo requirements conflict with some of the extra dependencies.
 RUN pip3 install pip==20.3.4 && PIP_USE_DEPRECATED=legacy-resolver /app/code/custom/build.d/200-dependencies
+# delivery_roulier_dpd_fr needs the dpd_fr carrier, which no roulier release on PyPI provides.
+# Its type hints need Python 3.10: the patch only rewrites them for Python 3.8.
+ENV ROULIER_COMMIT=b7de7f803694680f5516d5217050901f1f9cfa33
+RUN git init -q /tmp/roulier && cd /tmp/roulier && \
+    git fetch -q --depth 1 https://github.com/akretion/roulier.git $ROULIER_COMMIT && \
+    git checkout -q FETCH_HEAD && \
+    git apply --verbose /app/code/custom/patches/roulier/*.patch && \
+    pip3 install --no-deps . && \
+    cd / && rm -rf /tmp/roulier && \
+    python3 -c "from roulier import roulier; assert {'dpd_fr', 'chronopost_fr'} <= set(roulier.get_carriers_action_available())"
 RUN /app/code/custom/build.d/400-clean
 RUN /app/code/custom/build.d/900-dependencies-cleanup
 
