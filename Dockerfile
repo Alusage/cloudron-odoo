@@ -37,16 +37,20 @@ ENV ODOO_SOURCE=OCA/OCB
 ENV DEPTH_DEFAULT=100
 ENV DEPTH_MERGE=500
 RUN git config --global user.email "$CLOUDRON_MAIL_SMTP_USERNAME"
+ENV ODOO_COMMIT=43f6e798a4c4a1743ca1244c4e95c82f0935438e
 RUN git config --global user.name "Cloudron service"
 
 # RUN curl -L https://github.com/odoo/odoo/archive/${ODOO_COMMIT_HASH}.tar.gz | tar zx --strip-components 1 -C /app/code && \
-RUN git clone https://github.com/odoo/odoo.git --depth 1 -b $ODOO_VERSION /app/code/odoo
-WORKDIR /app/code/odoo
-RUN git pull -r
-WORKDIR /app/code
+# odoo/odoo 14.0 no longer receives security fixes: use OCB, pinned to a known commit.
+# custom/patches/odoo holds fixes not merged in OCB 14.0 yet.
+RUN git init -q /app/code/odoo && cd /app/code/odoo && \
+    git remote add origin https://github.com/$ODOO_SOURCE.git && \
+    git fetch -q --depth 1 origin $ODOO_COMMIT && \
+    git checkout -q -b $ODOO_VERSION FETCH_HEAD && \
+    git apply --verbose /app/code/custom/patches/odoo/*.patch
 RUN pip3 install -e /app/code/odoo
 RUN pip3 install wheel && \
-    pip3 install -r https://raw.githubusercontent.com/$ODOO_SOURCE/$ODOO_VERSION/requirements.txt && \
+    pip3 install -r https://raw.githubusercontent.com/$ODOO_SOURCE/$ODOO_COMMIT/requirements.txt && \
     pip3 install psycopg2==2.8.6 \
     && pip3 install git-aggregator \
     && (python3 -m compileall -q /usr/local/lib/python3.8/ || true)
