@@ -2,6 +2,5 @@
 Host *
     IgnoreUnknown UseKeychain
     UseKeychain yes
-    IdentityFile /root/.ssh/cloudron_git.rsa
     PubkeyAcceptedKeyTypes=+ssh-dss
     AddKeysToAgent yes
