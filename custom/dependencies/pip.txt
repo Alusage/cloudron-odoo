@@ -57,7 +57,8 @@ jsondiff
 extendable-pydantic
 pdfplumber
 pycrypto
-roulier
+roulier==1.1.1
+phonenumbers
 email_validator
 stripe
 extract-msg
